@@ -1,12 +1,33 @@
 #!/usr/bin/env node
 
-// Supported operations: addition (+), subtraction (-), multiplication (*), and division (/).
+// Supported binary operations: addition (+), subtraction (-), multiplication (*),
+// division (/), modulo (%), and exponentiation (^).
 const operations = {
   "+": (left, right) => left + right,
   "-": (left, right) => left - right,
   "*": (left, right) => left * right,
   "/": (left, right) => left / right,
+  "%": modulo,
+  "^": power,
 };
+
+function modulo(a, b) {
+  if (b === 0) {
+    throw new Error("Cannot modulo by zero.");
+  }
+  return a % b;
+}
+
+function power(base, exponent) {
+  return base ** exponent;
+}
+
+function squareRoot(n) {
+  if (n < 0) {
+    throw new Error("Cannot calculate the square root of a negative number.");
+  }
+  return Math.sqrt(n);
+}
 
 function calculate(left, operator, right) {
   if (!Object.prototype.hasOwnProperty.call(operations, operator)) {
@@ -20,8 +41,23 @@ function calculate(left, operator, right) {
 }
 
 function main(args) {
+  const squareRootMatch =
+    args.length === 1 ? /^sqrt\((.*)\)$/.exec(args[0]) : null;
+  if (squareRootMatch) {
+    const operandText = squareRootMatch[1];
+    const operand = Number(operandText);
+    if (operandText.trim() === "" || !Number.isFinite(operand)) {
+      throw new Error("The operand must be a finite number.");
+    }
+
+    console.log(squareRoot(operand));
+    return;
+  }
+
   if (args.length !== 3) {
-    throw new Error("Usage: node src/calculator.js <number> <+|-|*|/> <number>");
+    throw new Error(
+      "Usage: node src/calculator.js <number> <+|-|*|/|%|^> <number> | sqrt(<number>)",
+    );
   }
 
   const [leftText, operator, rightText] = args;
@@ -48,4 +84,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { calculate };
+module.exports = { calculate, modulo, power, squareRoot };

@@ -1,6 +1,6 @@
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { calculate } = require("../calculator");
+const { calculate, modulo, power, squareRoot } = require("../calculator");
 
 describe("calculate", () => {
   describe("addition", () => {
@@ -55,10 +55,40 @@ describe("calculate", () => {
     });
   });
 
+  describe("modulo", () => {
+    it("returns the remainder", () => {
+      assert.equal(calculate(10, "%", 3), 1);
+      assert.equal(modulo(10, 3), 1);
+    });
+
+    it("throws an error when the divisor is zero", () => {
+      assert.throws(() => modulo(10, 0), { message: "Cannot modulo by zero." });
+    });
+  });
+
+  describe("power", () => {
+    it("raises the base to the exponent", () => {
+      assert.equal(calculate(2, "^", 3), 8);
+      assert.equal(power(2, 3), 8);
+    });
+  });
+
+  describe("square root", () => {
+    it("returns the square root of a non-negative number", () => {
+      assert.equal(squareRoot(9), 3);
+    });
+
+    it("throws an error for a negative number", () => {
+      assert.throws(() => squareRoot(-1), {
+        message: "Cannot calculate the square root of a negative number.",
+      });
+    });
+  });
+
   it("throws an error for unsupported operators", () => {
     assert.throws(
-      () => calculate(2, "%", 1),
-      { message: "Unsupported operator: %" },
+      () => calculate(2, "?", 1),
+      { message: "Unsupported operator: ?" },
     );
   });
 });
